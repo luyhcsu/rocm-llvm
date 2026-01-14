@@ -1,0 +1,21 @@
+Source: rocm-device-libs7.1.0
+Section: devel
+Priority: optional
+Maintainer: ROCm Compiler Support <rocm.compiler.support@amd.com>
+Build-Depends: debhelper (>= 13),
+               cmake (>= 3.13.4),
+               ninja-build,
+               rocm-llvm-dev7.1.0
+Standards-Version: 4.6.2
+Homepage: https://github.com/ROCm/llvm-project
+
+Package: rocm-device-libs7.1.0
+Architecture: amd64 arm64
+Section: devel
+Priority: optional
+Depends: rocm-core7.1.0
+Description: ROCm device libraries
+ ROCm device-side language runtime libraries (bitcode files).
+ This package includes LLVM bitcode libraries for AMD GPU devices,
+ including OCML, OCKL, OpenCL, HIP, and HC built-in libraries.
+

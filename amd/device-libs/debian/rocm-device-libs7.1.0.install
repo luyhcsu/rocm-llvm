@@ -1,0 +1,4 @@
+opt/rocm-7.1.0/amdgcn/bitcode
+opt/rocm-7.1.0/lib64/cmake/AMDDeviceLibs
+opt/rocm-7.1.0/share/doc/ROCm-Device-Libs
+
