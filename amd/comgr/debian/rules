@@ -1,0 +1,85 @@
+#!/usr/bin/make -f
+# See debhelper(7) (uncomment to enable)
+# output every command that modifies files on the build system.
+#export DH_VERBOSE = 1
+
+DEB_HOST_ARCH := $(shell dpkg-architecture -qDEB_HOST_ARCH)
+
+# System identifier (can be overridden via environment variable)
+DEB_SYSTEM_ID ?= kylinv11
+DEB_REVISION ?= 20
+
+# ROCm version for package (can be overridden via environment variable)
+ROCM_LIBPATCH_VERSION ?= 70100
+
+# Architecture-specific LLVM targets
+ifeq ($(DEB_HOST_ARCH),amd64)
+  LLVM_TARGETS = AMDGPU;X86
+else ifeq ($(DEB_HOST_ARCH),arm64)
+  LLVM_TARGETS = AMDGPU;AArch64
+else
+  LLVM_TARGETS = AMDGPU
+endif
+
+# Build directories
+COMGR_BUILD_DIR = build-comgr
+LLVM_PREFIX = /opt/rocm-7.1.0/lib/llvm
+ROCM_PREFIX = /opt/rocm-7.1.0/
+
+# see FEATURE AREAS in dpkg-buildflags(1)
+# Disable hardening for build to avoid issues
+export DEB_BUILD_MAINT_OPTIONS = hardening=-all
+# Use system compiler for host tools
+export CC := gcc
+export CXX := g++
+
+%:
+	dh $@
+
+# Configure Comgr
+override_dh_auto_configure:
+	mkdir -p $(COMGR_BUILD_DIR)
+	cd $(COMGR_BUILD_DIR) && ROCM_LIBPATCH_VERSION=$(ROCM_LIBPATCH_VERSION) cmake $(CURDIR) \
+		-G Ninja \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_INSTALL_PREFIX=$(ROCM_PREFIX) \
+		-DCMAKE_C_COMPILER=$(CC) \
+		-DCMAKE_CXX_COMPILER=$(CXX) \
+		-DCMAKE_C_FLAGS="-O3 -DNDEBUG -g0" \
+		-DCMAKE_CXX_FLAGS="-O3 -DNDEBUG -g0" \
+		-DCMAKE_PREFIX_PATH="$(LLVM_PREFIX);$(ROCM_PREFIX)" \
+		-DCOMGR_BUILD_SHARED_LIBS=ON \
+		-DLLVM_TARGETS_TO_BUILD="$(LLVM_TARGETS)" \
+		-DROCM_DEP_ROCMCORE=ON \
+		-DBUILD_TESTING=OFF \
+		-DCMAKE_SKIP_INSTALL_RPATH=OFF \
+		-DCMAKE_INSTALL_RPATH="$(ROCM_PREFIX)/lib"
+
+# Build Comgr
+override_dh_auto_build:
+	@echo "Building ROCm Code Object Manager..."
+	ninja -C $(COMGR_BUILD_DIR) -j $(shell echo $$(( $(shell nproc) / 2 ))) || (echo "Comgr build failed"; exit 1)
+	@echo "Comgr build completed"
+
+override_dh_auto_test:
+	true
+
+# Install all components to debian/tmp
+override_dh_auto_install:
+	cd $(COMGR_BUILD_DIR) && DESTDIR=$(CURDIR)/debian/tmp ninja install
+	# mv $(CURDIR)/debian/tmp/opt/rocm-7.1.0/lib64 $(CURDIR)/debian/tmp/opt/rocm-7.1.0/lib
+
+# Set package version via environment variable (standard debhelper way)
+override_dh_gencontrol:
+	DEB_VERSION=3.0.0.$(ROCM_LIBPATCH_VERSION)-$(DEB_REVISION)~$(DEB_SYSTEM_ID) dh_gencontrol
+
+override_dh_shlibdeps:
+	dh_shlibdeps -- -l/opt/rocm-7.1.0/lib
+
+override_dh_strip:
+	dh_strip
+
+clean:
+	rm -rf $(COMGR_BUILD_DIR)
+	dh_clean
+
