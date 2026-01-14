@@ -1,0 +1,8 @@
+rocm-device-libs7.1.0 (1.0.0.70100-20~kylinv11) unstable; urgency=medium
+
+  * Initial Debian package build for ROCm Device Libraries
+  * Includes bitcode libraries for AMD GPU devices
+  * System identifier can be customized via DEB_SYSTEM_ID variable in debian/rules
+
+ -- ROCm Compiler Support <rocm.compiler.support@amd.com>  Mon, 27 Oct 2025 13:00:00 +0000
+
