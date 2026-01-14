@@ -66,7 +66,15 @@ amd_comgr_status_t addObject(DataSet *DataSet, amd_comgr_data_kind_t Kind,
 #include "opencl2.0-c.inc"
 } // namespace
 
-StringRef getDeviceLibrariesIdentifier() { return DEVICE_LIBS_ID; }
+StringRef getDeviceLibrariesIdentifier() {
+#if defined(__aarch64__) || defined(__ARM_ARCH) || defined(_M_ARM64)
+  // On ARM64, DEVICE_LIBS_ID is signed char[] to avoid narrowing conversion errors
+  return StringRef(reinterpret_cast<const char *>(DEVICE_LIBS_ID));
+#else
+  // On x86 and other architectures, DEVICE_LIBS_ID is char[]
+  return DEVICE_LIBS_ID;
+#endif
+}
 
 amd_comgr_status_t addPrecompiledHeaders(DataAction *ActionInfo,
                                          DataSet *ResultSet) {
