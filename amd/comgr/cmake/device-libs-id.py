@@ -1,6 +1,7 @@
 from argparse import ArgumentParser
 from hashlib import sha256
 from functools import reduce
+import platform
 
 if __name__ == "__main__":
     parser = ArgumentParser(description='Generate id by computing a hash of the generated headers')
@@ -17,4 +18,14 @@ if __name__ == "__main__":
     digest_uchar = hash.digest()
     digest_char = [e if e < 128 else e-256 for e in digest_uchar]
     digest_elts = ", ".join(map(str, digest_char))
-    print(f"static const char {args.varname}[] = {{{digest_elts}, 0}};", file=open(args.output, 'w'))
+    
+    # Use signed char for ARM64 to avoid narrowing conversion errors,
+    # use char for other architectures to maintain compatibility
+    machine = platform.machine().lower()
+    if machine in ('aarch64', 'arm64'):
+        char_type = "signed char"
+    else:
+        char_type = "char"
+    
+    print(f"static const {char_type} {args.varname}[] = {{{digest_elts}, 0}};", file=open(args.output, 'w'))
+
