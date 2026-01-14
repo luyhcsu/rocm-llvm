@@ -1,0 +1,7 @@
+rocm-llvm-project7.1.0 (20.0.0.25425.70100-20~kylinv11) unstable; urgency=medium
+
+  * Initial Debian package build for ROCm LLVM Project
+  * Includes: rocm-llvm7.1.0, rocm-llvm-dev7.1.0
+
+ -- ROCm Compiler Support <rocm.compiler.support@amd.com>  Mon, 27 Oct 2025 13:00:00 +0000
+

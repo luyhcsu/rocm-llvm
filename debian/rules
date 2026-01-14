@@ -1,0 +1,127 @@
+#!/usr/bin/make -f
+# See debhelper(7) (uncomment to enable)
+# output every command that modifies files on the build system.
+#export DH_VERBOSE = 1
+
+DEB_HOST_ARCH := $(shell dpkg-architecture -qDEB_HOST_ARCH)
+
+# System identifier (can be overridden via environment variable)
+DEB_SYSTEM_ID ?= kylinv11
+DEB_REVISION ?= 20
+
+# Architecture-specific LLVM targets
+ifeq ($(DEB_HOST_ARCH),amd64)
+  LLVM_TARGETS = AMDGPU;X86
+else ifeq ($(DEB_HOST_ARCH),arm64)
+  LLVM_TARGETS = AMDGPU;AArch64
+else
+  LLVM_TARGETS = AMDGPU
+endif
+
+# Build directories
+LLVM_BUILD_DIR = build-llvm
+
+# see FEATURE AREAS in dpkg-buildflags(1)
+# Disable hardening for LLVM build to avoid issues with clang-tblgen in fakeroot
+export DEB_BUILD_MAINT_OPTIONS = hardening=-all
+# Use system compiler for host tools to avoid issues
+# Note: CC and CXX are set by dpkg-buildflags, but we ensure they point to system compilers
+export CC := gcc
+export CXX := g++
+export LD_LIBRARY_PATH := $(CURDIR)/$(LLVM_BUILD_DIR)/lib:$(LD_LIBRARY_PATH)
+
+%:
+	dh $@
+
+# Configure LLVM
+override_dh_auto_configure:
+	rm -rf $(LLVM_BUILD_DIR)
+	mkdir -p $(LLVM_BUILD_DIR)
+	cd $(LLVM_BUILD_DIR) && cmake $(CURDIR)/llvm \
+		-G Ninja \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_INSTALL_PREFIX=/opt/rocm-7.1.0 \
+		-DCMAKE_C_COMPILER=$(CC) \
+		-DCMAKE_CXX_COMPILER=$(CXX) \
+		-DCMAKE_C_FLAGS="-O3 -DNDEBUG -g0" \
+		-DCMAKE_CXX_FLAGS="-O3 -DNDEBUG -g0" \
+		-DLLVM_ENABLE_PROJECTS="clang;lld" \
+		-DLLVM_TARGETS_TO_BUILD="$(LLVM_TARGETS)" \
+		-DLLVM_ENABLE_ASSERTIONS=OFF \
+		-DLLVM_ENABLE_BINDINGS=OFF \
+		-DLLVM_ENABLE_TERMINFO=OFF \
+		-DLLVM_INCLUDE_EXAMPLES=OFF \
+		-DLLVM_INCLUDE_TESTS=OFF \
+		-DLLVM_INCLUDE_DOCS=OFF \
+		-DLLVM_INCLUDE_BENCHMARKS=OFF \
+		-DLLVM_BUILD_LLVM_DYLIB=ON \
+		-DLLVM_LINK_LLVM_DYLIB=ON \
+		-DLLVM_ENABLE_RTTI=OFF \
+		-DLLVM_ENABLE_EH=OFF \
+		-DLLVM_ENABLE_UNWIND_TABLES=OFF \
+		-DLLVM_ENABLE_BACKTRACES=OFF \
+		-DLLVM_ENABLE_ZLIB=OFF \
+		-DLLVM_ENABLE_LIBXML2=OFF \
+		-DLLVM_ENABLE_LIBEDIT=OFF \
+		-DLLVM_ENABLE_PIC=ON \
+		-DLLVM_ENABLE_PLUGINS=ON \
+		-DLLVM_ENABLE_RUNTIMES="compiler-rt" \
+		-DCOMPILER_RT_BUILD_BUILTINS=ON \
+		-DCOMPILER_RT_BUILD_SANITIZERS=OFF \
+		-DCOMPILER_RT_BUILD_XRAY=OFF \
+		-DCOMPILER_RT_BUILD_LIBFUZZER=OFF \
+		-DCOMPILER_RT_BUILD_PROFILE=OFF \
+		-DCOMPILER_RT_BUILD_CTX_PROFILE=OFF \
+		-DCOMPILER_RT_BUILD_MEMPROF=OFF \
+		-DCOMPILER_RT_BUILD_ORC=OFF \
+		-DCOMPILER_RT_BUILD_GWP_ASAN=OFF \
+		-DCOMPILER_RT_DEFAULT_TARGET_ONLY=OFF \
+		-DCLANG_BUILD_EXAMPLES=OFF \
+		-DCMAKE_BUILD_WITH_INSTALL_RPATH=ON \
+		-DCMAKE_INSTALL_RPATH="/opt/rocm-7.1.0/lib" \
+		-DCMAKE_BUILD_RPATH="\$$ORIGIN/../lib" \
+		-DCMAKE_SKIP_BUILD_RPATH=OFF \
+		-DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON
+
+# Build LLVM
+override_dh_auto_build:
+	# Build LLVM
+	@echo "Building LLVM..."
+	@echo "Current directory: $(CURDIR)"
+	@echo "LLVM build directory: $(LLVM_BUILD_DIR)"
+	ninja -C $(LLVM_BUILD_DIR) -j $(shell echo $$(( $(shell nproc) / 2 ))) || (echo "LLVM build failed with exit code $$?"; exit 1)
+	@echo "LLVM build completed"
+
+override_dh_auto_test:
+	true
+
+# Install all components to debian/tmp
+# dh_install will automatically split files according to .install files
+override_dh_auto_install:
+	cd $(LLVM_BUILD_DIR) && DESTDIR=$(CURDIR)/debian/tmp ninja install
+
+# Set package versions
+override_dh_gencontrol:
+	mkdir -p debian/tmp/DEBIAN
+	dpkg-gencontrol -procm-llvm7.1.0 -v20.0.0.25425.70100-$(DEB_REVISION)~$(DEB_SYSTEM_ID)
+	dpkg-gencontrol -procm-llvm-dev7.1.0 -v20.0.0.25425.70100-$(DEB_REVISION)~$(DEB_SYSTEM_ID)
+
+	# Add Release field for rocm-llvm7.1.0 and rocm-llvm-dev7.1.0
+	if [ -f debian/rocm-llvm7.1.0/DEBIAN/control ]; then \
+		sed -i "/^Version:/a Release:    $(DEB_REVISION)~$(DEB_SYSTEM_ID)" debian/rocm-llvm7.1.0/DEBIAN/control; \
+	fi
+	if [ -f debian/rocm-llvm-dev7.1.0/DEBIAN/control ]; then \
+		sed -i "/^Version:/a Release:    $(DEB_REVISION)~$(DEB_SYSTEM_ID)" debian/rocm-llvm-dev7.1.0/DEBIAN/control; \
+	fi
+	dh_gencontrol
+
+override_dh_shlibdeps:
+	dh_shlibdeps
+
+override_dh_strip:
+	dh_strip
+
+clean:
+	rm -rf $(LLVM_BUILD_DIR)
+	dh_clean
+

@@ -1,0 +1,4 @@
+opt/rocm-7.1.0/bin
+opt/rocm-7.1.0/lib/*.so*
+opt/rocm-7.1.0/libexec
+opt/rocm-7.1.0/share
