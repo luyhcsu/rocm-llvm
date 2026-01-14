@@ -1,0 +1,6 @@
+opt/rocm-7.1.0/include
+opt/rocm-7.1.0/lib/*.a
+opt/rocm-7.1.0/lib/cmake
+opt/rocm-7.1.0/lib/clang
+opt/rocm-7.1.0/lib/libear
+opt/rocm-7.1.0/lib/libscanbuild
