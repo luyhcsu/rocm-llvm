@@ -12,6 +12,7 @@ Build-Depends: debhelper (>= 13),
                libxml2-dev,
                libedit-dev,
                valgrind,
+	       binutils-dev,
 Standards-Version: 4.6.2
 Homepage: https://github.com/ROCm/llvm-project
 
