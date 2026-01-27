@@ -17,7 +17,7 @@ Standards-Version: 4.6.2
 Homepage: https://github.com/ROCm/llvm-project
 
 Package: rocm-llvm7.1.0
-Architecture: amd64 arm64
+Architecture: amd64
 Section: devel
 Priority: optional
 Depends: python3, libc6, libstdc++6|libstdc++8, libstdc++-5-dev|libstdc++-7-dev|libstdc++-11-dev|libstdc++-12-dev|libstdc++-13-dev|libstdc++-14-dev, libgcc-5-dev|libgcc-7-dev|libgcc-11-dev|libgcc-12-dev|libgcc-13-dev|libgcc-14-dev, rocm-core7.1.0
@@ -26,10 +26,10 @@ Description: ROCm core compiler
  ROCm core compiler based on LLVM 20.0.0
 
 Package: rocm-llvm-dev7.1.0
-Architecture: amd64 arm64
+Architecture: amd64
 Section: devel
 Priority: optional
-Depends: python3, libc6, libstdc++6|libstdc++8, libstdc++-5-dev|libstdc++-7-dev|libstdc++-11-dev|libstdc++-12-dev|libstdc++-13-dev|libstdc++-14-dev, libgcc-5-dev|libgcc-7-dev|libgcc-11-dev|libgcc-12-dev|libgcc-13-dev|libgcc-14-dev, rocm-core7.1.0, rocm-llvm7.1.0 (= ${binary:Version})
+Depends: python3, libc6, libstdc++6|libstdc++8, libstdc++-5-dev|libstdc++-7-dev|libstdc++-11-dev|libstdc++-12-dev|libstdc++-13-dev|libstdc++-14-dev, libgcc-5-dev|libgcc-7-dev|libgcc-11-dev|libgcc-12-dev|libgcc-13-dev|libgcc-14-dev, rocm-core7.1.0, rocm-llvm7.1.0
 Recommends: gcc, g++, gcc-multilib, g++-multilib
 Description: ROCm compiler dev tools
  ROCm compiler dev tools and documentation, based on LLVM 20.0.0

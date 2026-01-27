@@ -1,3 +1,9 @@
+rocm-llvm-project7.1.0 (20.0.0.25425.70100-26~kylinv11) unstable; urgency=medium
+
+  * Restrict to amd64 architecture only (ROCm 7.1.0 unsupported on ARM)
+
+ -- ROCm Compiler Support <rocm.compiler.support@amd.com>  Mon, 26 Jan 2026 13:00:00 +0000
+
 rocm-llvm-project7.1.0 (20.0.0.25425.70100-21~kylinv11) unstable; urgency=medium
 
   *  ROCm LLVM Project build with LLVMgold.so

@@ -10,7 +10,7 @@ Standards-Version: 4.6.2
 Homepage: https://github.com/ROCm/llvm-project
 
 Package: rocm-device-libs7.1.0
-Architecture: amd64 arm64
+Architecture: amd64
 Section: devel
 Priority: optional
 Depends: rocm-core7.1.0
