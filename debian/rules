@@ -7,16 +7,15 @@ DEB_HOST_ARCH := $(shell dpkg-architecture -qDEB_HOST_ARCH)
 
 # System identifier (can be overridden via environment variable)
 DEB_SYSTEM_ID ?= kylinv11
-DEB_REVISION ?= 21
+DEB_REVISION ?= 26
+
+# Check architecture - ROCm 7.1.0 only supports x86_64
+ifneq ($(DEB_HOST_ARCH),amd64)
+	$(error This package only supports amd64 architecture. Current architecture: $(DEB_HOST_ARCH))
+endif
 
 # Architecture-specific LLVM targets
-ifeq ($(DEB_HOST_ARCH),amd64)
-  LLVM_TARGETS = AMDGPU;X86
-else ifeq ($(DEB_HOST_ARCH),arm64)
-  LLVM_TARGETS = AMDGPU;AArch64
-else
-  LLVM_TARGETS = AMDGPU
-endif
+LLVM_TARGETS = AMDGPU;X86
 
 # Build directories
 LLVM_BUILD_DIR = build-llvm
@@ -35,7 +34,7 @@ export LD_LIBRARY_PATH := $(CURDIR)/$(LLVM_BUILD_DIR)/lib:$(LD_LIBRARY_PATH)
 
 # Configure LLVM
 override_dh_auto_configure:
-	#rm -rf $(LLVM_BUILD_DIR)
+	rm -rf $(LLVM_BUILD_DIR)
 	mkdir -p $(LLVM_BUILD_DIR)
 	cd $(LLVM_BUILD_DIR) && cmake $(CURDIR)/llvm \
 		-G Ninja \
@@ -122,6 +121,6 @@ override_dh_strip:
 	dh_strip
 
 clean:
-	#rm -rf $(LLVM_BUILD_DIR)
+	rm -rf $(LLVM_BUILD_DIR)
 	dh_clean
 

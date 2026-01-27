@@ -15,10 +15,10 @@ Standards-Version: 4.6.2
 Homepage: https://github.com/ROCm/llvm-project/tree/amd-staging/amd/comgr
 
 Package: comgr-7.1.0
-Architecture: amd64 arm64
+Architecture: amd64
 Section: devel
 Priority: optional
-Depends: ${shlibs:Depends}, ${misc:Depends}, rocm-core7.1.0, rocm-device-libs7.1.0
+Depends: ${shlibs:Depends}, ${misc:Depends}, rocm-llvm7.1.0, rocm-core7.1.0, rocm-device-libs7.1.0
 Description: ROCm Code Object Manager library
  Library to provide support functions for ROCm code objects.
  This package contains the runtime library, development headers, and CMake configuration files.
